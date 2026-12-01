@@ -1,46 +1,151 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, query, where, getDocs, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {
+ getAuth, signInWithEmailAndPassword,
+ onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+ getFirestore, collection, addDoc, query,
+ where, getDocs, doc, getDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 
-const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
-const $=id=>document.getElementById(id), prices={"Elgoliz":360,"Xtan 6.75":800,"Xtan 38.5":3500,"Alkapac":120,"Relugoliz":560,"Dienoplus":495,"Fepink Inj":700,"Fepink CR":140};
-const target=700000;let currentUser=null,currentProfile=null,cached=[];
-const gu=n=>"₹"+Math.round(n).toLocaleString("en-IN");
-const today=()=>{let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-$("saleDate").value=today();$("month").value=today().slice(0,7);
-$("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("loginMsg").textContent=""}catch(e){$("loginMsg").textContent="Login failed. Email/password check કરો."}};
-$("logout").onclick=()=>signOut(auth);
-onAuthStateChanged(auth,async user=>{
- currentUser=user;if(!user){$("login").classList.remove("hidden");$("app").classList.add("hidden");return}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentProfile = null;
+let cached = [];
+
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+function today(){
+ const d = new Date();
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+
+function msg(id,text){
+ if($(id)) $(id).textContent=text;
+}
+
+function showLogin(){
+ $("login").classList.remove("hidden");
+ $("app").classList.add("hidden");
+}
+
+function showApp(){
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+}
+
+$("loginBtn").onclick = async ()=>{
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||!password){msg("loginMsg","Email અને Password ભરો.");return;}
  try{
-  const {doc,getDoc}=await import("https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js");
-  const snap=await getDoc(doc(db,"users",user.uid));if(!snap.exists())throw Error("Profile missing");
-  currentProfile=snap.data();$("login").classList.add("hidden");$("app").classList.remove("hidden");
-  $("welcome").textContent=currentProfile.name||user.email;$("roleLabel").textContent=currentProfile.role==="admin"?"Administrator":"Representative";
-  if(currentProfile.role==="admin"){$("adminPanel").classList.remove("hidden");$("repPanel").classList.add("hidden");await loadAdmin()}
-  else if(currentProfile.role==="rep"){$("repPanel").classList.remove("hidden");$("adminPanel").classList.add("hidden");await loadMine()}
-  else throw Error("Role not authorized");
- }catch(e){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("loginMsg").textContent="Account setup incomplete. Admin setup guide જુઓ."}
-});
-async function loadAdmin(){
- const m=$("month").value;const q=query(collection(db,"sales"),where("month","==",m),orderBy("date","desc"));const s=await getDocs(q);cached=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();
-}
-function renderAdmin(){
- const mtotal=cached.reduce((a,e)=>a+e.amount,0),t=cached.filter(e=>e.date===today()).reduce((a,e)=>a+e.amount,0);
- $("monthTotal").textContent=gu(mtotal);$("achievement").textContent=(mtotal/target*100).toFixed(1)+"%";$("todayTotal").textContent=gu(t);$("pending").textContent=gu(Math.max(0,target-mtotal));
- $("repTotals").innerHTML=["Boy 1","Boy 2","Boy 3","Boy 4"].map(n=>{let v=cached.filter(e=>e.repName===n).reduce((a,e)=>a+e.amount,0);return `<p>${n}: <b>${gu(v)}</b> / ₹1,75,000</p>`}).join("");
- $("entries").innerHTML=cached.map(e=>`<tr><td>${e.date}</td><td>${e.repName}</td><td>${safe(e.doctor)}</td><td>${e.product}</td><td>${e.qty}</td><td>${gu(e.amount)}</td></tr>`).join("");
-}
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("month").onchange=loadAdmin;
-$("saveSale").onclick=async()=>{
- const date=$("saleDate").value,doctor=$("doctor").value.trim(),product=$("product").value,qty=Number($("qty").value);
- if(!date||date>today()||!doctor||!Number.isInteger(qty)||qty<1){$("saleMsg").textContent="Date, Doctor અને valid Quantity ભરો.";return}
- const amount=qty*prices[product];
- try{await addDoc(collection(db,"sales"),{date,month:date.slice(0,7),doctor,product,qty,rate:prices[product],amount,repUid:currentUser.uid,repName:currentProfile.name,createdAt:serverTimestamp()});$("saleMsg").textContent="Entry saved."; $("doctor").value="";$("qty").value="";await loadMine()}
- catch(e){$("saleMsg").textContent="Save failed. Internet અથવા account permission તપાસો."}
+  msg("loginMsg","Login થઈ રહ્યું છે...");
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(e){
+  msg("loginMsg","Login Error: "+e.code+" "+e.message);
+ }
 };
-$("product").onchange=$("qty").oninput=()=>{$("amount").textContent="Amount: "+gu((Number($("qty").value)||0)*prices[$("product").value])};
-async function loadMine(){const q=query(collection(db,"sales"),where("repUid","==",currentUser.uid),orderBy("date","desc"));const s=await getDocs(q);$("myEntries").innerHTML=s.docs.map(d=>{let e=d.data();return `<tr><td>${e.date}</td><td>${safe(e.doctor)}</td><td>${e.product}</td><td>${e.qty}</td><td>${gu(e.amount)}</td></tr>`}).join("")}
-$("csv").onclick=()=>{let rows=[["Date","Representative","Doctor","Product","Rate","Qty","Amount"],...cached.map(e=>[e.date,e.repName,e.doctor,e.product,e.rate,e.qty,e.amount])];let csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="MSN-Secondary-"+$("month").value+".csv";a.click();URL.revokeObjectURL(a.href)};
+
+$("logout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ if(!user){showLogin();return;}
+ try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  if(!snap.exists()) throw new Error("User Profile મળ્યું નથી.");
+  currentProfile=snap.data();
+  if(currentProfile.active!==true) throw new Error("User Active નથી.");
+  showApp();
+  msg("welcome",currentProfile.name||user.email);
+  msg("roleLabel",currentProfile.role);
+  if(currentProfile.role==="admin"){
+   $("adminPanel").classList.remove("hidden");
+   $("repPanel").classList.add("hidden");
+   $("month").value=today().slice(0,7);
+   await loadAdmin();
+  }else if(currentProfile.role==="rep"){
+   $("repPanel").classList.remove("hidden");
+   $("adminPanel").classList.add("hidden");
+   $("saleDate").value=today();
+   await loadMine();
+  }else throw new Error("Role admin અથવા rep હોવો જોઈએ.");
+ }catch(e){
+  showLogin();
+  msg("loginMsg","Profile Error: "+e.message);
+  console.error(e);
+ }
+});
+
+async function loadAdmin(){
+ const snap=await getDocs(collection(db,"sales"));
+ cached=snap.docs.map(d=>d.data()).filter(s=>s.month===$("month").value);
+ const total=cached.reduce((a,s)=>a+Number(s.amount||0),0);
+ const todayTotal=cached.filter(s=>s.date===today()).reduce((a,s)=>a+Number(s.amount||0),0);
+ const target=Number(currentProfile.monthlyTarget||700000);
+ msg("monthTotal",money(total));
+ msg("todayTotal",money(todayTotal));
+ msg("pending",money(Math.max(0,target-total)));
+ msg("achievement",(target?total/target*100:0).toFixed(1)+"%");
+ $("entries").innerHTML=cached.map(s=>`
+ <tr><td>${s.date||""}</td><td>${s.repName||""}</td>
+ <td>${s.doctor||""}</td><td>${s.product||""}</td>
+ <td>${s.qty||0}</td><td>${money(s.amount)}</td></tr>`).join("");
+}
+
+async function loadMine(){
+ const q=query(collection(db,"sales"),where("repUid","==",currentUser.uid));
+ const snap=await getDocs(q);
+ const rows=snap.docs.map(d=>d.data());
+ $("myEntries").innerHTML=rows.map(s=>`
+ <tr><td>${s.date||""}</td><td>${s.doctor||""}</td>
+ <td>${s.product||""}</td><td>${s.qty||0}</td>
+ <td>${money(s.amount)}</td></tr>`).join("");
+}
+
+$("saveSale").onclick=async()=>{
+ const date=$("saleDate").value;
+ const doctor=$("doctor").value.trim();
+ const product=$("product").value;
+ const qty=Number($("qty").value);
+ const amount=Number($("amountInput").value);
+ if(!date||date>today()||!doctor||!product||!Number.isInteger(qty)||qty<1||!Number.isFinite(amount)||amount<=0){
+  msg("saleMsg","બધી વિગતો સાચી રીતે ભરો.");
+  return;
+ }
+ try{
+  await addDoc(collection(db,"sales"),{
+   date,month:date.slice(0,7),doctor,product,qty,amount,
+   repUid:currentUser.uid,
+   repName:currentProfile.name,
+   createdAt:serverTimestamp()
+  });
+  msg("saleMsg","Entry સેવ થઈ ગઈ.");
+  $("doctor").value="";
+  $("qty").value="";
+  $("amountInput").value="";
+  await loadMine();
+ }catch(e){
+  msg("saleMsg","Save Error: "+e.message);
+ }
+};
+
+$("month").onchange=()=>loadAdmin().catch(e=>msg("loginMsg",e.message));
+
+$("csv").onclick=()=>{
+ const rows=[["Date","Rep","Doctor","Product","Qty","Amount"],
+ ...cached.map(s=>[s.date,s.repName,s.doctor,s.product,s.qty,s.amount])];
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv"});
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(blob);
+ link.download="VISHAL-SALES.csv";
+ link.click();
+ URL.revokeObjectURL(link.href);
+};
