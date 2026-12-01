@@ -1,43 +1,113 @@
+
 <!doctype html>
 <html lang="gu">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#14532d"><title>MSN Secondary Tracker</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d3a">
+<title>VISHAL SALES TRACKER</title>
 <link rel="manifest" href="manifest.json">
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f3f6f4;color:#17251c}header{background:#14532d;color:white;padding:18px}main{max-width:850px;margin:auto;padding:14px}.card{background:white;border:1px solid #dce5de;border-radius:14px;padding:15px;margin:12px 0}input,select,button{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;border:1px solid #cbd5ce;border-radius:9px;font-size:16px}button{background:#166534;color:white;border:0;font-weight:bold}.secondary{background:#e8f0ea;color:#14532d}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#edf5ef;padding:12px;border-radius:10px}.stat b{display:block;font-size:21px;margin-top:6px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid #e2e8e3}small,.muted{color:#64746a}.hidden{display:none}.scroll{overflow:auto}@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f3f5fa;color:#17233d}
+header{background:#101d3a;color:white;padding:20px}
+main{max-width:950px;margin:auto;padding:14px}
+.card{background:white;border:1px solid #e0e5ee;border-radius:14px;padding:16px;margin:12px 0}
+input,select,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd3df;border-radius:9px;font-size:16px}
+button{background:#101d3a;color:white;font-weight:bold;border:0}
+.secondary{background:#e8edf6;color:#101d3a}
+.gold{color:#c18b22}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f0f3fa;padding:14px;border-radius:10px}
+.stat b{display:block;font-size:22px;margin-top:7px}
+.hidden{display:none}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px;border-bottom:1px solid #ddd}
+.muted{color:#65718a}
+@media(max-width:500px){main{padding:8px}}
 </style>
 </head>
 <body>
-<header><b>VISHAL SALES TRACKER</b><div style="font-size:22px;margin-top:7px">Secondary Tracker</div><small style="color:#d8eadc">Admin: Vishal Parmar · Team target ₹7,00,000</small></header>
+<header>
+<b class="gold">VISHAL SALES TRACKER</b>
+<div style="font-size:23px;margin-top:8px">Secondary Sales Management</div>
+<small>Admin: Vishal Parmar</small>
+</header>
 <main>
 <section id="login" class="card">
-<h3>Login</h3><input id="email" type="email" placeholder="Registered email"><input id="password" type="password" placeholder="Password"><button id="loginBtn">Login</button><p id="loginMsg" class="muted"></p>
+<h3>Login</h3>
+<input id="email" type="email" placeholder="Registered Email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">LOGIN</button>
+<p id="loginMsg" class="muted"></p>
 </section>
+
 <section id="app" class="hidden">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b id="welcome">Welcome</b><button id="logout" class="secondary" style="width:auto">Logout</button></div><p class="muted" id="roleLabel"></p></div>
+<div class="card">
+<b id="welcome">Welcome</b>
+<button id="logout" class="secondary">Logout</button>
+<p id="roleLabel"></p>
+</div>
+
 <div id="adminPanel" class="hidden">
 <div class="grid">
-<div class="stat">Selected month<b id="monthTotal">₹0</b></div>
+<div class="stat">Monthly Sales<b id="monthTotal">₹0</b></div>
 <div class="stat">Achievement<b id="achievement">0%</b></div>
-<div class="stat">Today's sales<b id="todayTotal">₹0</b></div>
-<div class="stat">Pending target<b id="pending">₹7,00,000</b></div>
+<div class="stat">Today's Sales<b id="todayTotal">₹0</b></div>
+<div class="stat">Pending Target<b id="pending">₹0</b></div>
 </div>
-<div class="card"><label>Month <input id="month" type="month"></label><div id="repTotals"></div></div>
-<div class="card"><h3>All team entries</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Rep</th><th>Doctor</th><th>Product</th><th>Qty</th><th>Amount</th></tr></thead><tbody id="entries"></tbody></table></div><button id="csv" class="secondary">Export CSV</button></div>
+<div class="card">
+<label>Select Month<input id="month" type="month"></label>
 </div>
+<div class="card">
+<h3>Team Sales Entries</h3>
+<div class="scroll">
+<table>
+<thead><tr><th>Date</th><th>Rep</th><th>Doctor</th><th>Product</th><th>Qty</th><th>Amount</th></tr></thead>
+<tbody id="entries"></tbody>
+</table>
+</div>
+<button id="csv" class="secondary">Download CSV</button>
+</div>
+</div>
+
 <div id="repPanel" class="hidden">
-<div class="card"><h3>Add Secondary</h3>
+<div class="card">
+<h3>Add Secondary Sales</h3>
 <label>Date<input id="saleDate" type="date"></label>
-<label>Doctor name<input id="doctor" placeholder="Doctor name"></label>
-<label>Product<select id="product">
-<option value="Elgoliz">Elgoliz – ₹360</option><option value="Xtan 6.75">Xtan 6.75 – ₹800</option><option value="Xtan 38.5">Xtan 38.5 – ₹3500</option><option value="Alkapac">Alkapac – ₹120</option><option value="Relugoliz">Relugoliz – ₹560</option><option value="Dienoplus">Dienoplus – ₹495</option><option value="Fepink Inj">Fepink Inj – ₹700</option><option value="Fepink CR">Fepink CR – ₹140</option>
-</select></label>
-<label>Quantity<input id="qty" type="number" min="1" step="1" placeholder="Quantity"></label>
-<p id="amount">Amount: ₹0</p><button id="saveSale">Save Entry</button><p id="saleMsg" class="muted"></p></div>
-<div class="card"><h3>My entries</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Doctor</th><th>Product</th><th>Qty</th><th>Amount</th></tr></thead><tbody id="myEntries"></tbody></table></div></div>
+<label>Doctor Name<input id="doctor" placeholder="Doctor Name"></label>
+<label>Product
+<select id="product">
+<option value="Xtan 6.75">Xtan 6.75</option>
+<option value="Xtan 37.5">Xtan 37.5</option>
+<option value="Fepink inj">Fepink inj</option>
+<option value="Fepink cr">Fepink cr</option>
+<option value="Elgoliz 150">Elgoliz 150</option>
+<option value="Elgoliz 200">Elgoliz 200</option>
+<option value="Relugoliz">Relugoliz</option>
+<option value="Alkapac">Alkapac</option>
+<option value="Dienoplus">Dienoplus</option>
+</select>
+</label>
+<label>Quantity<input id="qty" type="number" min="1" placeholder="Quantity"></label>
+<label>Amount (₹)<input id="amountInput" type="number" min="1" placeholder="Enter Amount"></label>
+<button id="saveSale">SAVE ENTRY</button>
+<p id="saleMsg" class="muted"></p>
+</div>
+
+<div class="card">
+<h3>My Sales Entries</h3>
+<div class="scroll">
+<table>
+<thead><tr><th>Date</th><th>Doctor</th><th>Product</th><th>Qty</th><th>Amount</th></tr></thead>
+<tbody id="myEntries"></tbody>
+</table>
+</div>
+</div>
 </div>
 </section>
 </main>
 <script type="module" src="app.js"></script>
-</body></html>
+</body>
+</html>
