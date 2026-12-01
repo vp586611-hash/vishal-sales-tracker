@@ -1,6 +1,6 @@
 
 export const firebaseConfig = {
-  apiKey: "તમારો હાલનો apiKey અહીં",
+  apiKey: "AIzaSyDPf-C4b-pIlSCQeWzmHlCTsGqMtjFI5hE",
   authDomain: "vishal-e9392.firebaseapp.com",
   projectId: "vishal-e9392",
   storageBucket: "vishal-e9392.firebasestorage.app",
